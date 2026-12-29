@@ -100,3 +100,22 @@ def test_batch_sort_plan_apply_undo_roundtrip(tmp_path: Path) -> None:
     undo = eng.undo_transaction(receipt.tx_id)
     assert undo.restored_count == receipt.moved_count
     assert _tree_hashes(sandbox) == before_tree
+
+
+def test_oov_personal_name_search_handles_zero_vector_cleanly(tmp_path: Path) -> None:
+    sandbox = tmp_path / "oov_box"
+    sandbox.mkdir()
+    (sandbox / "roster.txt").write_text(
+        "Officer Roster\nPresident: Lance Rivera\nTreasurer: Maya Santos\n",
+        encoding="utf-8",
+    )
+    eng = FileJanitorEngine(sandbox, prefer_neural_command=False, enable_onnx_router=False)
+    eng.refresh_index(".")
+
+    hit_resp = eng.search_files("lance", top_k=5)
+    assert len(hit_resp.hits) == 1
+    assert hit_resp.hits[0].rel_path == "roster.txt"
+    assert "Lance" in hit_resp.hits[0].snippet
+
+    miss_resp = eng.search_files("zxqvnonexistentperson", top_k=5)
+    assert miss_resp.hits == []

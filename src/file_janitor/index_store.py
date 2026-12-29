@@ -538,22 +538,26 @@ class SandboxIndexStore:
             vec_by_doc: dict[str, tuple[int, float, sqlite3.Row]] = {}
             if not fast_path and query.strip():
                 q_vec = self.embedder.encode_int8([query])[0]
-                vec_rows = conn.execute(
-                    "SELECT v.chunk_id, v.distance, c.doc_id, c.title, c.heading_path, c.text "
-                    "FROM chunks_vec v "
-                    "JOIN chunks c ON c.chunk_id = v.chunk_id "
-                    "WHERE v.embedding MATCH vec_int8(?) AND k = ? "
-                    "ORDER BY v.distance ASC",
-                    (np.ascontiguousarray(q_vec, dtype=np.int8).tobytes(), pool_k),
-                ).fetchall()
-                for row in vec_rows:
-                    doc_id = str(row["doc_id"])
-                    if doc_id not in vec_by_doc:
-                        vec_by_doc[doc_id] = (
-                            len(vec_by_doc) + 1,
-                            1.0 - float(row["distance"]),
-                            row,
-                        )
+                if bool(np.any(q_vec)):
+                    vec_rows = conn.execute(
+                        "SELECT v.chunk_id, v.distance, c.doc_id, c.title, c.heading_path, c.text "
+                        "FROM chunks_vec v "
+                        "JOIN chunks c ON c.chunk_id = v.chunk_id "
+                        "WHERE v.embedding MATCH vec_int8(?) AND k = ? "
+                        "ORDER BY v.distance ASC",
+                        (np.ascontiguousarray(q_vec, dtype=np.int8).tobytes(), pool_k),
+                    ).fetchall()
+                    for row in vec_rows:
+                        dist = row["distance"]
+                        if dist is None:
+                            continue
+                        doc_id = str(row["doc_id"])
+                        if doc_id not in vec_by_doc:
+                            vec_by_doc[doc_id] = (
+                                len(vec_by_doc) + 1,
+                                1.0 - float(dist),
+                                row,
+                            )
         finally:
             conn.close()
 
