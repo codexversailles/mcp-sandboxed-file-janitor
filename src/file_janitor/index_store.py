@@ -230,6 +230,50 @@ def build_fts5_query(raw_query: str) -> str:
     return " OR ".join(f'"{tok}"' for tok in tokens)
 
 
+def _build_centered_snippet(
+    raw_text: str,
+    query_tokens: Sequence[str],
+    *,
+    max_len: int = 220,
+) -> str:
+    full = " ".join(str(raw_text).split())
+    if len(full) <= max_len:
+        return full
+
+    match_pos = -1
+    if query_tokens:
+        pat = re.compile(
+            "|".join(re.escape(tok) for tok in query_tokens), re.IGNORECASE
+        )
+        m = pat.search(full)
+        if m is not None:
+            match_pos = m.start()
+
+    if match_pos < 0:
+        end = full.rfind(" ", 0, max_len)
+        cut = end if end > max_len // 2 else max_len
+        return full[:cut].rstrip() + "..."
+
+    half = max_len // 2
+    start = max(0, match_pos - half)
+    end = min(len(full), start + max_len)
+    if end - start < max_len:
+        start = max(0, end - max_len)
+
+    if start > 0:
+        next_sp = full.find(" ", start, match_pos + 1)
+        if next_sp != -1 and next_sp < match_pos:
+            start = next_sp + 1
+    if end < len(full):
+        prev_sp = full.rfind(" ", match_pos, end)
+        if prev_sp != -1 and prev_sp > match_pos:
+            end = prev_sp
+
+    prefix = "..." if start > 0 else ""
+    suffix = "..." if end < len(full) else ""
+    return f"{prefix}{full[start:end].strip()}{suffix}"
+
+
 class SandboxIndexStore:
     def __init__(
         self,
@@ -525,7 +569,7 @@ class SandboxIndexStore:
                 rrf += 0.6 / (60.0 + v_entry[0])
             chosen = f_entry[2] if f_entry is not None else v_entry[2]
             assert chosen is not None
-            snippet = " ".join(str(chosen["text"]).split())[:180]
+            snippet = _build_centered_snippet(str(chosen["text"]), q_tokens, max_len=220)
             hit = SearchHit(
                 rel_path=doc_id,
                 title=str(chosen["title"]),

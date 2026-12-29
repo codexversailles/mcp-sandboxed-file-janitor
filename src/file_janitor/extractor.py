@@ -433,6 +433,15 @@ def chunk_document(
                 idx += 1
             if end >= len(body):
                 break
-            start = max(end - overlap_chars, start + 1)
+            next_start = max(end - overlap_chars, start + 1)
+            if next_start > 0 and next_start < len(body) and not body[next_start - 1].isspace():
+                ws_pos = next_start
+                while ws_pos < end and not body[ws_pos].isspace():
+                    ws_pos += 1
+                while ws_pos < end and body[ws_pos].isspace():
+                    ws_pos += 1
+                if ws_pos < end:
+                    next_start = ws_pos
+            start = next_start
 
     return chunks

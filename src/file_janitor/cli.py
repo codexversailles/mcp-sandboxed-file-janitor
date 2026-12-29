@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+from rich.text import Text
 
 from file_janitor.chaos_drive_gen import build_chaos_drive
+from file_janitor.index_store import extract_query_tokens
 from file_janitor.journal import ManifestError
 from file_janitor.ntfs_guard import SandboxSecurityError
 from file_janitor.planner import FileJanitorEngine
@@ -68,16 +71,33 @@ def cmd_search(
 ) -> None:
     eng = _engine(root, neural=False, onnx=False)
     resp = eng.search_files(query, top_k=top_k)
-    table = Table(
-        title=f"Search: {query!r} ({resp.elapsed_ms:.2f} ms | fast_path={resp.fast_path_used})"
+    console.print(
+        f"\n[bold]Search:[/bold] {query!r} "
+        f"([dim]{len(resp.hits)} hit(s) in {resp.elapsed_ms:.2f} ms[/dim])\n"
     )
-    table.add_column("Rank", justify="right")
-    table.add_column("File")
-    table.add_column("Score", justify="right")
-    table.add_column("Snippet")
+    if not resp.hits:
+        console.print("[dim]No matching documents found.[/dim]")
+        return
+
+    q_tokens = extract_query_tokens(query)
+    hl_pat = (
+        re.compile("|".join(re.escape(t) for t in q_tokens), re.IGNORECASE)
+        if q_tokens
+        else None
+    )
     for idx, h in enumerate(resp.hits, start=1):
-        table.add_row(str(idx), h.rel_path, f"{h.score:.4f}", h.snippet[:90])
-    console.print(table)
+        console.print(
+            f"[bold cyan]#{idx}[/bold cyan] [bold]{h.rel_path}[/bold] "
+            f"[dim](score {h.score:.4f})[/dim]"
+        )
+        if h.heading_path and h.heading_path != h.title:
+            console.print(f"   [dim]Section: {h.heading_path}[/dim]")
+        snip_text = Text("   " + h.snippet)
+        if hl_pat is not None:
+            for m in hl_pat.finditer(h.snippet):
+                snip_text.stylize("bold yellow", m.start() + 3, m.end() + 3)
+        console.print(snip_text)
+        console.print()
 
 
 @app.command("dups")
@@ -87,16 +107,18 @@ def cmd_dups(
 ) -> None:
     eng = _engine(root, neural=False, onnx=False)
     report = eng.find_duplicates(subpath=subpath)
-    table = Table(
-        title=f"Duplicates ({len(report.clusters)} clusters | {report.template_siblings_blocked} template siblings protected)"
+    console.print(
+        f"\n[bold]Duplicates:[/bold] {len(report.clusters)} cluster(s) "
+        f"([dim]{report.template_siblings_blocked} template siblings protected[/dim])\n"
     )
-    table.add_column("Primary (Keep)")
-    table.add_column("Extra Copies")
-    table.add_column("Type")
-    table.add_column("Reason")
-    for c in report.clusters:
-        table.add_row(c.primary_path, ", ".join(c.duplicate_paths), c.relation, c.reason)
-    console.print(table)
+    if not report.clusters:
+        console.print("[dim]No duplicate files found.[/dim]")
+        return
+    for idx, c in enumerate(report.clusters, start=1):
+        console.print(f"[bold cyan]#{idx}[/bold cyan] Keep: [bold]{c.primary_path}[/bold] ({c.relation})")
+        for dup in c.duplicate_paths:
+            console.print(f"   Extra copy: {dup} [dim]({c.reason})[/dim]")
+        console.print()
 
 
 @app.command("inspect")
@@ -169,12 +191,13 @@ def cmd_plan_sort(
         csv_out=csv_out,
     )
     table = Table(
-        title=f"Dry-Run Sort Plan ({len(res.decisions)} files | {res.held_for_review} held for review)"
+        title=f"Dry-Run Sort Plan ({len(res.decisions)} files | {res.held_for_review} held for review)",
+        show_lines=True,
     )
-    table.add_column("Current Path")
-    table.add_column("Category")
-    table.add_column("Conf", justify="right")
-    table.add_column("Proposed Path")
+    table.add_column("Current Path", overflow="fold")
+    table.add_column("Category", no_wrap=True)
+    table.add_column("Conf", justify="right", no_wrap=True)
+    table.add_column("Proposed Path", overflow="fold")
     for d in res.decisions:
         table.add_row(d.old_rel_path, d.category, f"{d.confidence * 100:.0f}%", d.proposed_rel_path)
     console.print(table)
