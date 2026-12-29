@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-sandboxed-file-janitor"
+version = "0.1.0"
+description = "Zero-pretrained-weights local file janitor composing Stages 1-5 with a 3-tier Read/Plan/Execute firewall, Windows NTFS guards, SQLite Undo Journal, and MCP v2 server."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "mcp==2.4.1",
+    "sqlite-vec==0.1.9",
+    "pymupdf>=2.0",
+    "typer>=0.15",
+    "rich>=13.0",
+    "pydantic>=2.10",
+    "numpy>=2.0",
+    "safetensors>=0.4",
+    "onnxruntime>=1.20",
+    "datasketch>=2.0",
+    "regex>=2024.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+file-janitor = "file_janitor.cli:app"
+file-janitor-mcp = "file_janitor.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

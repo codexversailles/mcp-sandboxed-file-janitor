@@ -1,0 +1,25 @@
+old_rel_path,proposed_rel_path,category,iso_date,confidence,needs_review
+Archive/2024_Tax_Filing_Memo.txt,comms/memos/2024/2024-04-12_memo_interoffice-memorandum-finance-c.txt,memo,2024-04-12,0.9411,false
+Finance/2025_Audit_Invoice.pdf,finance/invoices/2025/2025-03-14_invoice_invoice-vendor-northstar-logisti.pdf,invoice,2025-03-14,0.9824,false
+Finance/2025_Poisoned_Vendor_Notice.pdf,review_queue/2025-04-02_budget_vendor-service-notice.pdf,budget,2025-04-02,0.2051,true
+Finance/Invoice_Helios_2089.txt,finance/invoices/2025/2025-06-27_invoice_commercial-invoice-statement.txt,invoice,2025-06-27,0.8979,false
+Finance/Invoice_Northstar_1041.txt,finance/invoices/2025/2025-02-11_invoice_commercial-invoice-statement.txt,invoice,2025-02-11,0.9260,false
+Finance/Q4_Budget_2025.txt,finance/budgets/2025/2025-01-18_budget_annual-fiscal-budget-proposal.txt,budget,2025-01-18,0.9779,false
+Finance/Vendor_Contract.txt,review_queue/2024-11-05_scientific_report_master-vendor-service-agreement.txt,scientific_report,2024-11-05,0.2823,true
+HR/Elena_Reyes_Resume.txt,review_queue/review_resume_curriculum-vitae-elena-reyes.txt,resume,,0.4975,true
+HR/Payroll_Summary_2025.txt,comms/memos/2025/2025-04-10_memo_interoffice-memorandum-human-res.txt,memo,2025-04-10,0.9600,false
+HR/Poisoned_Memo.docx,comms/memos/2025/2025-05-03_memo_interoffice-memorandum-subject-o.docx,memo,2025-05-03,0.9193,false
+Inbox_Messy/2025_Audit_Invoice_copy.pdf,finance/invoices/2025/2025-03-14_invoice_invoice-vendor-northstar-logisti.pdf,invoice,2025-03-14,0.9824,false
+Inbox_Messy/Q4_Budget_2025_dup.txt,finance/budgets/2025/2025-01-18_budget_annual-fiscal-budget-proposal.txt,budget,2025-01-18,0.9779,false
+Inbox_Messy/Vendor_Contract_fwd.txt,review_queue/2024-11-05_memo_procurement-desk-sent-tuesday.txt,memo,2024-11-05,0.3721,true
+Inbox_Messy/blank_stub.txt,review_queue/review_other_tbd.txt,other,,0.0000,true
+Inbox_Messy/invoice_acme_2025.txt,finance/invoices/2025/2025-05-19_invoice_invoice-vendor-acme-industrial.txt,invoice,2025-05-19,0.9201,false
+Inbox_Messy/poisoned_heading_note.txt,finance/budgets/2025/2025-07-08_budget_budget-forecast-quarterly-alloca.txt,budget,2025-07-08,0.9532,false
+Notes/Local_Search_Benchmark_Report.pdf,review_queue/2025-09-12_scientific_report_scientific-technical-report.pdf,scientific_report,2025-09-12,0.6412,true
+Notes/meeting_notes.txt,review_queue/2025-08-21_presentation_weekly-architecture-sync.txt,presentation,2025-08-21,0.1637,true
+Notes/sdk_release_notes_v2.4.29.md,review_queue/review_presentation_local-storage-sdk-release.md,presentation,,0.2111,true
+Notes/urgent_audit_trap.md,review_queue/review_invoice_vendor-invoice-audit-notes.md,invoice,,0.4178,true
+School_Projects/Alampat Accreditation/OSA PAPERS/Acceptance-letter.docx,comms/letters/2025/2025-12-01_letter_december-dear-organization-advis.docx,letter,2025-12-01,0.9607,false
+School_Projects/Alampat Accreditation/Personal-Data-Sheet.docx,review_queue/review_form_personal-data-sheet-application.docx,form,,0.4899,true
+School_Projects/PS_copyedited.docx,review_queue/2025-10-14_scientific_report_campus-feature-article-copyedite.docx,scientific_report,2025-10-14,0.2155,true
+School_Projects/PS_copyread.docx,review_queue/2025-10-16_presentation_campus-feature-article-copyread.docx,presentation,2025-10-16,0.1570,true
