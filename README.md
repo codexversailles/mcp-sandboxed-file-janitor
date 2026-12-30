@@ -94,7 +94,7 @@ I trained every model across all 6 stages from scratch in my own code, sharing o
 | **3** | [`scratch-hybrid-file-search`](https://github.com/codexversailles/scratch-hybrid-file-search) | Local keyword + vector search (`100%` Top-5 hit rate at `1.12 ms`) | `~4 MB` |
 | **4** | [`tiny-doc-router-scratch`](https://github.com/codexversailles/tiny-doc-router-scratch) | Fast 16-category document sorter and exact date extractor (`93.6%` confident auto-sort) | `~10 MB` |
 | **5** | `mini-file-action-lm` *(Private)* | Tiny command planner trained from scratch with safe JSON guardrails (`0%` golden false acts) | `2.28 MB` |
-| **6** | **`mcp-sandboxed-file-janitor`** *(Private, this repo)* | **Safe execution capstone: nested folders, Windows firewall, Undo Journal, and 16-attack test** | Composes 1-5 |
+| **6** | **`mcp-sandboxed-file-janitor`** *(this repo)* | **Safe execution capstone: nested folders, Windows firewall, Undo Journal, and 16-attack test** | Composes 1-5 |
 
 *(Pretrained comparison baseline: [`local-hybrid-file-search`](https://github.com/codexversailles/local-hybrid-file-search).)*
 
