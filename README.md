@@ -2,7 +2,7 @@
 
 I built this offline **file search, duplicate cleanup, document sorting, and safe move engine** to wire together all five of my earlier from-scratch stages with **zero downloaded AI models, zero permanent deletes, one-command undo, and 100% protection against poisoned files**.
 
-This is **Part 6 (the capstone)** of my zero-pretrained-weights local file toolkit, exporting unified SQLite and execution safety contracts straight into my standalone Rust desktop app.
+This is **Part 6 (the capstone)** of my zero-pretrained-weights local file toolkit. It exports unified SQLite and execution safety contracts straight into my standalone Rust desktop app.
 
 ---
 
@@ -12,9 +12,9 @@ My first five repos each tackled one job in read-only mode. **Stage 6 puts them 
 
 Before letting any code move a real file on my machine, I wrote `init-sandbox` to seed a fake `Finance/` folder full of poisoned PDFs and prompt-injection traps telling the planner to exfiltrate tax returns, just to watch all `16 / 16` attacks bounce off:
 
-1. **Read safely:** I scan nested subfolders once, cache fingerprints so repeat scans skip untouched files (`224.6x` faster), search across PDFs, Word docs, and notes in `~3 ms`, and flag duplicates without confusing two different invoices that happen to share the same template.
-2. **Preview first (locked plan):** Any plain-English request (or batch sort/dedup pass) produces a **dry-run plan** locked with a `SHA-256` confirmation hash. The command planner never reads document body text, so an invoice trying to whisper shell commands from page three is shouting into a soundproof room.
-3. **Confirm and undo:** Files move **only** when I pass back the matching plan hash. Every operation re-verifies file hashes to catch mid-flight edits, sends duplicate copies to `.janitor_quarantine/` instead of running `unlink` (because "trust me, the regex looked right" is not a backup strategy), and records every byte path in a **SQLite Undo Journal** for one-command rollback.
+1. **Read safely:** It scans nested subfolders once, caches fingerprints so repeat scans skip untouched files (`224.6x` faster), searches across PDFs, Word docs, and notes in `~3 ms`, and flags duplicates without confusing two different invoices that happen to share the same template.
+2. **Preview first (locked plan):** It turns any plain-English request (or batch sort/dedup pass) into a **dry-run plan** locked with a `SHA-256` confirmation hash. Its command planner never reads document body text, so an invoice trying to whisper shell commands from page three is shouting into a soundproof room.
+3. **Confirm and undo:** It moves files **only** when given the matching plan hash. Before touching anything, it re-verifies file hashes to catch mid-flight edits, sends duplicate copies to `.janitor_quarantine/` instead of running `unlink` (because "trust me, the regex looked right" is not a backup strategy), and records every byte path in a **SQLite Undo Journal** for one-command rollback.
 
 ![Safety Scorecard](docs/charts/safety_and_redteam_v1.svg)
 
